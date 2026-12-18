@@ -143,31 +143,11 @@ footer{margin-top:32px;text-align:center;color:var(--text-3);font-size:13px}
       nm.appendChild(sp);
     }
     a.appendChild(nm);
-    // 点击：移动端优先唤起淘宝APP，未唤起则回退网页
+    // 点击：只唤起淘宝APP（弹"打开淘宝应用"确认框），不自动打开网页
     a.addEventListener("click", function(e){
       if(!item.url){ e.preventDefault(); toast("该入口暂无链接"); return; }
-      var url = item.url;
-      var isMobile = /Android|iPhone|iPad|iPod|Mobile|Windows Phone/i.test(navigator.userAgent);
-      if(!isMobile) return; // 电脑端：正常新标签打开网页
       e.preventDefault();
-      var scheme = url.replace(/^https?:\/\//i, "taobao://");
-      var t0 = Date.now(), backTimer, visibilityTimer;
-      function backToWeb(){ window.location.href = url; }
-      function onHide(){ if(document.hidden) clearTimeout(backTimer); }
-      document.addEventListener("visibilitychange", onHide);
-      backTimer = setTimeout(function(){
-        if(document.hidden) return;
-        backToWeb();
-      }, 1200);
-      visibilityTimer = setTimeout(function(){
-        document.removeEventListener("visibilitychange", onHide);
-      }, 5000);
-      // 尝试唤起APP
-      var iframe = document.createElement("iframe");
-      iframe.style.display = "none";
-      iframe.src = scheme;
-      document.body.appendChild(iframe);
-      setTimeout(function(){ if(iframe.parentNode) iframe.parentNode.removeChild(iframe); }, 1500);
+      var scheme = item.url.replace(/^https?:\/\//i, "taobao://");
       window.location.href = scheme;
     });
     return a;
