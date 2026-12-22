@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#4caf50">
+<title>小呆瓜导航</title>
+<style>
+:root{
+  --green:#4caf50;--green-deep:#3b8f40;--green-soft:#eef7ef;
+  --red:#d81e06;--pink:#e6459b;--bg:#f5f7f3;--panel:#ffffff;--text:#2e4a35;
+  --text-2:rgba(46,74,53,.78);--text-3:rgba(46,74,53,.52);
+  --line:rgba(46,74,53,.12);--line-soft:rgba(46,74,53,.06);
+  --shadow:0 8px 30px rgba(46,90,53,.08);--radius:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  color:var(--text);background:var(--bg);
+  background-image:radial-gradient(circle at 6% 0%,rgba(76,175,80,.10),transparent 42%),
+    radial-gradient(circle at 94% 8%,rgba(120,180,90,.08),transparent 40%);
+  line-height:1.6;min-height:100vh;padding:0 16px;
+}
+a{color:inherit;text-decoration:none}
+button,input{font-family:inherit;cursor:pointer}
+.wrap{max-width:820px;margin:0 auto;padding:24px 0 64px}
+.hero{position:relative;text-align:center;padding:14px 18px 16px;margin-bottom:16px}
+.hero h1{font-size:clamp(30px,7vw,46px);font-weight:800;letter-spacing:.04em;color:var(--green-deep);line-height:1.15}
+.title-row{display:flex;align-items:baseline;justify-content:center;gap:10px;flex-wrap:wrap}
+.title-tip{font-size:13px;font-weight:500;color:var(--text-3);letter-spacing:.02em;white-space:nowrap}
+.search-wrap{position:relative;margin:0 auto 18px;max-width:520px}
+.search-wrap input{width:100%;height:44px;padding:0 16px 0 42px;font-size:14px;
+  border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--text);outline:none;box-shadow:var(--shadow)}
+.search-wrap input:focus{border-color:var(--green)}
+.search-wrap svg{position:absolute;left:15px;top:50%;transform:translateY(-50%);opacity:.45}
+.toolbar{display:flex;justify-content:center;gap:10px;margin:0 auto 18px;flex-wrap:wrap}
+.toolbar button{font-size:12px;padding:7px 14px;border-radius:999px;border:1px solid var(--line);
+  background:#fff;color:var(--text-2);transition:background .18s,border-color .18s}
+.toolbar button:hover{background:var(--green-soft);border-color:rgba(76,175,80,.45)}
+.group{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);margin-bottom:18px;overflow:hidden}
+.group summary{list-style:none;cursor:pointer;padding:17px 22px;display:flex;align-items:center;gap:10px;
+  border-bottom:1px solid var(--line-soft);user-select:none}
+.group summary::-webkit-details-marker{display:none}
+.group summary .name{font-size:19px;font-weight:700;color:var(--green-deep)}
+.group summary .count{font-size:12px;color:var(--text-3)}
+.group summary .hint{margin-left:auto;font-size:12px;color:var(--text-3)}
+.group[open] summary .hint .open-t{display:none}
+.group:not([open]) summary .hint .close-t{display:none}
+.quick{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;padding:20px 22px 24px}
+.qchip{display:flex;align-items:center;justify-content:center;text-align:center;
+  min-height:70px;padding:10px 6px;border:1px solid var(--line);border-radius:14px;background:#fff;
+  font-size:14px;font-weight:600;color:var(--text);line-height:1.35;
+  transition:transform .18s,box-shadow .18s,border-color .18s,background .18s}
+.qchip:hover,.qchip:active{transform:translateY(-2px);background:linear-gradient(to top,var(--green-soft),#fff);
+  border-color:rgba(76,175,80,.45);box-shadow:0 10px 24px rgba(76,175,80,.18)}
+.qchip:active{transform:translateY(0) scale(.99)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:18px 22px 22px}
+.chip{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  min-height:64px;padding:12px 8px;border:1px solid var(--line);border-radius:14px;background:#fff;
+  transition:transform .18s,box-shadow .18s,border-color .18s,background .18s}
+.chip .nm{font-size:17px;font-weight:800;color:var(--text);line-height:1.3;overflow-wrap:anywhere}
+.chip .nm .sub{display:block;font-size:11px;font-weight:500;color:var(--text-3);line-height:1.3;margin-top:2px;overflow-wrap:anywhere}
+.chip .nm.red{color:var(--red)}
+.chip .nm.pink{color:var(--pink)}
+.qchip .nm{font-size:15px;font-weight:800;color:var(--text);line-height:1.25;overflow-wrap:anywhere}
+.chip:hover,.chip:active{transform:translateY(-2px);background:linear-gradient(to top,var(--green-soft),#fff);
+  border-color:rgba(76,175,80,.45);box-shadow:0 10px 24px rgba(76,175,80,.18)}
+.chip:active{transform:translateY(0) scale(.99)}
+.empty{text-align:center;color:var(--text-3);font-size:14px;padding:40px 0;display:none}
+.anti-loss-bar{display:flex;justify-content:center;margin:6px 0 14px}
+.anti-loss-btn{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:700;color:#fff;
+  letter-spacing:.02em;background:linear-gradient(135deg,#07c160,#09a850);border:0;border-radius:999px;
+  padding:11px 26px;box-shadow:0 6px 18px rgba(7,193,96,.28);transition:transform .15s,box-shadow .15s}
+.anti-loss-btn:hover{box-shadow:0 8px 22px rgba(7,193,96,.38)}
+.anti-loss-btn:active{transform:scale(.97)}
+.anti-loss-btn .hl{color:#fff8b0;font-weight:800}
+footer{margin-top:32px;text-align:center;color:var(--text-3);font-size:13px}
+.toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);
+  background:rgba(20,32,24,.94);color:#fff;font-size:13px;padding:10px 18px;border-radius:999px;
+  z-index:99;opacity:0;transition:opacity .25s;pointer-events:none;max-width:88vw;text-align:center}
+.toast.show{opacity:1}
+@media (max-width:640px){
+  .wrap{padding:0 0 48px}
+  .quick{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:14px 10px 18px}
+  .qchip{min-height:56px;padding:8px 2px;font-size:11px;border-radius:10px}
+  .grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;padding:14px 10px 18px}
+  .chip{min-height:60px;padding:9px 3px;border-radius:10px}
+  .chip .nm{font-size:13px;font-weight:800;line-height:1.25}
+  .group summary{padding:14px 14px}
+}
+@media (max-width:380px){
+  .quick{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:12px 6px 16px}
+  .qchip{min-height:52px;padding:6px 1px;font-size:10px}
+  .grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:12px 6px 16px}
+  .chip{min-height:56px;padding:8px 2px}
+  .chip .nm{font-size:12px;font-weight:800}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="anti-loss-bar">
+    <button type="button" class="anti-loss-btn" id="antiLossBtn">防走丢 · QQ群 <span class="hl">672460332</span>（点击复制）</button>
+  </div>
+  <header class="hero">
+    <div class="title-row">
+      <h1 id="siteTitle">小呆瓜导航</h1>
+      <span class="title-tip" style="white-space:pre-wrap">只能在浏览器打开
+第一次有点-慢-</span>
+    </div>
+  </header>
+
+  <main id="main"></main>
+  <div class="empty" id="empty">没有匹配的入口</div>
+  <footer id="siteFooter"></footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+  "use strict";
+  var DATA = {"title": "小呆瓜导航", "sub": "", "footer": "每日更新 · 方便自己用", "quickName": "快捷入口", "sections": [{"name": "快捷入口", "color": "", "items": [{"name": "芭芭农场", "url": "https://pages-fast.m.taobao.com/wow/z/hdwk/tmfarm/babanongchang?disableNav=YES&disableProgress=YES&x-ssr=true&activity_id=524052208&bxsign=tbkg1eS-5kIc3n5OqcHr2oKKcNxfo-q_0nS2Le9TpUENdhRd98dzRKscIrt4HhnZtOGE3TBVr0F_6UTNIAglDLAqJLMM5w0eW24rn3tFdwMKlkncVviklmFI5qjKO8B3zOA6eHXR2J2UO8rQCHQVkoTSQcUzeoCA4BoVlycVtzNPRbdt5y9t4yRyeR5bMapH6BC"}, {"name": "购物车", "url": "https://main.m.taobao.com/cart/index.html?spm=a2141.7631565.tbshopmod-photo_retouch.20&directUrl=https%3A%2F%2Fmain.m.taobao.com%2Fcart%2Findex.html%3F%26spm%3Da2141.7631565.tbshopmod-photo_retouch.20%26spm%3Da2141.7631565.tbshopmod-photo_retouch.1&from=qianniuAndroid&version=9.8.565&ttid=700145%40tbsellerworkbench_android_9.8.565"}, {"name": "待付款", "url": "https://web.m.taobao.com/app/tmall-wireless/tmall_farm_other/rewards?spm=farm.newfarm.c1.d1&directUrl=https%3A%2F%2Fweb.m.taobao.com%2Fapp%2Ftmall-wireless%2Ftmall_farm_other%2Frewards%3FdisableNav%3DYES%26spm%3Dfarm.newfarm.c1.d1%26spm%3Da2141.7631565.tbshopmod-photo_retouch.15%26spm%3Da2141.7631565.tbshopmod-photo_retouch.17%26spm%3Da2141.7631565.tbshopmod-photo_retouch.6&from=qianniuAndroid&disableNav=YES&version=9.8.565&ttid=700145%40tbsellerworkbench_android_9.8.565"}, {"name": "肥料明细", "url": "https://pages.tmall.com/wow/z/hdwk/2021tmfarm/cH22kDWjGsMcJXHimzSM?path=detail&disableNav=YES"}, {"name": "我的收获", "url": "https://m.tb.cn/h.jp8JlqR"}, {"name": "阳光兑换", "url": "https://web.m.taobao.com/app/tmall-wireless/tmall_farm_other/rewards?spm=farm.newfarm.c1.d1&directUrl=https%3A%2F%2Fweb.m.taobao.com%2Fapp%2Ftmall-wireless%2Ftmall_farm_other%2Frewards%3FdisableNav%3DYES%26spm%3Dfarm.newfarm.c1.d1%26spm%3Da2141.7631565.tbshopmod-photo_retouch.15%26spm%3Da2141.7631565.tbshopmod-photo_retouch.17%26spm%3Da2141.7631565.tbshopmod-photo_retouch.6&from=qianniuAndroid&disableNav=YES&version=9.8.565&ttid=700145%40tbsellerworkbench_android_9.8.565"}]}, {"name": "红包专区", "color": "red", "items": [{"name": "双十二淘金币", "url": "https://m.tb.cn/h.jwQyBog"}, {"name": "天降淘礼金", "url": "https://m.tb.cn/h.jCW9Kla"}, {"name": "乐动力", "url": "https://tyssr.m.taobao.com/app/alisports-fe/monopoly/placeOrderGoods?asTaskId=37077&asTaskType=GOODS_AD_ITEM_ORDER_TASK&moduleId=241"}, {"name": "签到红包", "url": "https://m.tb.cn/h.jFgXNmm"}, {"name": "天天红包", "url": "https://m.tb.cn/h.jwP2xMn"}, {"name": "U选红包", "url": "https://m.tb.cn/h.jvH0xQs"}, {"name": "猫省钱", "url": "https://m.tb.cn/h.jFgczxZ"}, {"name": "金豆夺金", "sub": "10W肥料兑换1元现金", "url": "https://render.alipay.com/p/s/i/?scheme=alipays%3A%2F%2Fplatformapi%2Fstartapp%3FappId%3D20001003%26appClearTop%3Dfalse%26startMultApp%3DYES%26searchType%3Dunified%26actionSrc%3Dshare%26v2%3Dtrue%26frontCode%3DglobalSearchFront%26frontFeed%3Dtrue%26sugCode%3DglobalSearchSug%26sugFeed%3Dtrue%26resultCode%3DglobalSearchScene%26recordHistory%3Dtrue%26homeType%3Dglobal_home_birdnest%26keyword%3D%25E9%2587%2591%25E8%25B1%2586%25E5%25A4%25BA%25E5%25AE%259D%26queryWord%3D%25E9%2587%2591%25E8%25B1%2586%25E5%25A4%25BA%25E5%25AE%259D%26fxzjshareChinfo%3Dch_share__chsub_CopyLink%26chInfo%3Dch_share__chsub_CopyLink%26shareTimestamp%3D1797493941292%26apshareid%3Ddabc14db-86c9-4569-9800-6e2b5001ed17%26shareBizType%3DztokenV0_mZHiEwfE"}, {"name": "福利直降", "url": "https://m.tb.cn/h.jqmlbRU"}, {"name": "直播红包", "url": "https://m.tb.cn/h.jwaESPo"}, {"name": "拍拍乐", "url": "https://fe.m.taobao.com/app/asr-pages-cloud/plt-ppl-daily-2026/home?wh_weex=true&weex_mode=dom&_wx_statusbar_hidden=true&wx_navbar_hidden=true&_starLinkIdKey_=4324&largescreenstyle=fullscreen&pssource=share&sourceType=other&suid=595d2d2b-f6fa-4fc1-b4cf-4222cfd94bff&ut_sk=1.Y8YpgsQvzP8DAK9TaPX59KEu_21646297_1797604242891.Copy.paipaile_cash&sm=f58728"}, {"name": "淘出666", "url": "https://m.tb.cn/h.jDPdB83"}, {"name": "喜从天降", "url": "https://m.tb.cn/h.jKwxrPS"}, {"name": "免单卡", "url": "https://m.tb.cn/h.jwZKOQp?tk=uZ2C6oZLdrz"}, {"name": "淘特红包", "url": "https://pages.tmall.com/wow/z/app/ltao-fe/new-signin-hongbao/waitou?ci_bizCode=wangzhuan&ci_gameId=420&ci_implId=367_0&ci_taskId=367&forceThemis=true&spm=a2141.7631565.tbshopmod-photo_retouch.12"}, {"name": "百亿补贴", "url": "https://m.tb.cn/h.jvsytdR"}, {"name": "签到领元宝", "url": "https://pages-fast.m.taobao.com/wow/z/vip/hbqd5/qd?spm=a2141.7631565.tbshopmod-photo_retouch.7&directUrl=https%3A%2F%2Fpages-fast.m.taobao.com%2Fwow%2Fz%2Fvip%2Fhbqd5%2Fqd%3FdisableNav%3DYES%26x-ssr%3Dtrue%26spm%3Da2141.7631565.tbshopmod-photo_retouch.7%26spm%3Da2141.7631565.tbshopmod-photo_retouch.7&from=qianniuAndroid&disableNav=YES&x-ssr=true&version=9.8.585&ttid=700145%40tbsellerworkbench_android_9.8.585"}, {"name": "砸蛋1分购", "url": "https://m.tb.cn/h.jp8uCYE"}, {"name": "星光红包", "url": "https://market.m.taobao.com/app/starlink/wakeup-transit/pages/download?star_id=8850&slk_force_set_request=true&inviterToken=6BkvbDOiznBCjhZWpP"}, {"name": "天猫小黑盒", "url": "https://m.tb.cn/h.jEo9ddK"}, {"name": "淘金币", "url": "https://m.tb.cn/h.jwPQgic", "sub": "兑换"}, {"name": "秒杀红包1", "url": "https://m.tb.cn/h.ju1Jawc"}, {"name": "秒杀红包2", "url": "https://pages-fast.m.taobao.com/wow/z/app/ltao-fe/tbms-cooperation/changeMind?x-ssr=true&forceThemis=true&disableNav=YES&x-preload=true&disableProgress=true&x-sec=wua&asac=2A24229CRW8AFXDCFEMN20&status_bar_transparent=true&uniInfoNumber=bzJJUzl3LXR1dms2bmhwVUdJRG94RFJ2WU9CUXRibXM"}, {"name": "秒杀红包3", "url": "https://pages-fast.m.taobao.com/wow/z/app/ltao-fe/xsms-waitou-b/home"}, {"name": "天猫一元", "url": "https://m.tb.cn/h.ju1KsIy"}]}, {"name": "肥料专区", "color": "", "items": [{"name": "5W", "url": "https://kus.m.taobao.com/path_1690441647415?stay_track_bucket=0&channelSrp=hudong_bbnc2&ad_type=1.0&activityId=100085&deliveryId=46315&sceneId=5387&directUrl=https%3A%2F%2Fkus.m.taobao.com%2Fpath_1690441647415%3FdisableNav%3DYES%26hdIncentiveScene%3D11%26stay_track_bucket%3D0%26k_use_rp%3D1%26from%3Dmp_history%26keyword%3D5%26tasktype%3Dinteract_fenix_kgb%26channelSrp%3Dhudong_bbnc2%26ptsm%3Dorder.7980.75079%26orderTask%3D1%26hdSecurity%3D1%26hd%3DCgxpdGVtc19zZWFyY2giEmZlbml4X2l0ZW1zX3NlYXJjaA%26settleType%3DafterTime%26settleTime%3D0%26ffs%3D%26prismTrace%3D46315%26farmMemkv%3Dtrue%26memkvKey%3D5387_1794410657271%26activityId%3D100085%26deliveryId%3D46315%26sceneId%3D5387%26hd_from_id%3D100085%26clickid%3DA17_392032769317944106573208071%26ad_type%3D1.0%26spm%3Da2141.7631565.tbshopmod-photo_retouch.4%26spm%3Da2141.7631565.tbshopmod-photo_retouch.2&from=mp_history&disableNav=YES&orderTask=1&keyword=5&hdSecurity=1&tasktype=interact_fenix_kgb&settleTime=0&farmMemkv=true&hdIncentiveScene=11&clickid=A17_392032769317944106573208071&ptsm=order.7980.75079&version=9.8.620&ttid=700145%40tbsellerworkbench_android_9.8.620&memkvKey=5387_1794410657271&spm=a2141.7631565.tbshopmod-photo_retouch.4&k_use_rp=1&hd_from_id=100085&hd=CgxpdGVtc19zZWFyY2giEmZlbml4X2l0ZW1zX3NlYXJjaA&prismTrace=46315&settleType=afterTime", "sub": "5次"}, {"name": "3万", "url": "https://m.tb.cn/h.jJMS3k2", "sub": "3次最高13W"}, {"name": "3万", "url": "https://m.tb.cn/h.jJMSlRy", "sub": "3次过点淘，卡价格"}, {"name": "十万", "url": "https://ku.m.taobao.com/paipaile/result.html?disableNav=YES&keyword=%E7%8C%AB%E8%B6%85%E5%8D%A1&status_bar_transparent=true&hdSecurity=1&k_use_porder=1&prismTrace=89560&hd_from_id=100120&deliveryId=89560&sceneId=7980&keyword=", "sub": "10次过点点淘"}, {"name": "6.5万", "url": "https://ku.m.taobao.com/farm/interact_ic.html?disableNav=YES&stay_track_bucket=0&orderTask=1&from=mp_input&channelSrp=hudong_bbnc2&feature=1&isDynamicFert=0&taskfrom=lingganpu&hdSecurity=1&farmMemkv=true&shortTfs=b00ling1ea761a635Gan9b53b4b7Pub2&activityId=100085&deliveryId=46315&sceneId=5387&ptsm=order.7980.75075&hd=CgxpdGVtc19zZWFyY2giCWZlbml4X2tnYg&bucketNo=111&hdIncentiveScene=11&from=sp_suggest&spm=farm.13840689.c1.d1&ad_type=1.0&spm=a2141.7631565.tbshopmod-photo_retouch.13&spm=a2141.7631565.tbshopmod-photo_retouch.7", "sub": "5次"}, {"name": "10万", "url": "https://ku.m.taobao.com/search/m2.html?channelSrp=hudong_bbnc2&adScene=tmall-farm-ct-task-list&cloudSailSid=c622c521c9c657006af48871008672b5&activityId=100085&deliveryId=90722&tasttype=%E5%A4%A9%E5%A4%A9%E6%9C%89%E8%82%A5&adTrace=125400501040020__items_direct.order__214783e117944106097302990e1a4e__T__1__0&sceneId=5387&directUrl=https%3A%2F%2Fku.m.taobao.com%2Fsearch%2Fm2.html%3FdisableNav%3DYES%26channelSpmA%3Dfarm%26channelSpmB%3D26936491%26channelSrp%3Dhudong_bbnc2%26bucketNo%3D21440118farmDynamicRuleVer4%26ptsm%3Dorder.7980.75079%26orderTask%3D1%26hdSecurity%3D1%26hd%3DCgxpdGVtc19zZWFyY2giEmZlbml4X2l0ZW1zX3NlYXJjaA%26adTrace%3D125400501040020__items_direct.order__214783e117944106097302990e1a4e__T__1__0%26tasttype%3D%E5%A4%A9%E5%A4%A9%E6%9C%89%E8%82%A5%26settleType%3DafterTime%26settleTime%3D0%26shortTfs%3D1b794cfaaa7807c429eb55332a0d2f9e%26ffs%3D%26adScene%3Dtmall-farm-ct-task-list%26cloudSailSid%3Dc622c521c9c657006af48871008672b5%26prismTrace%3D90722%26farmMemkv%3Dtrue%26memkvKey%3D5387_1794410657271%26activityId%3D100085%26awardIndex%3D1%26deliveryId%3D90722%26fromToken%3DlaWJ9KoQlSZg8zW8ERu5KJtpPlBTRhdUMUWUqUGUGhXW%26implId%3Dcloudsail_1410_125400501040020_90722_1%26samplingRate%3D10%26sceneId%3D5387%26%26spm%3Da2141.7631565.tbshopmod-photo_retouch.5%26spm%3Da2141.7631565.tbshopmod-photo_retouch.4&from=qianniuAndroid&disableNav=YES&orderTask=1&fromToken=laWJ9KoQlSZg8zW8ERu5KJtpPlBTRhdUMUWUqUGUGhXW&channelSpmA=farm&hdSecurity=1&channelSpmB=26936491&settleTime=0&farmMemkv=true&bucketNo=21440118farmDynamicRuleVer4&ptsm=order.7980.75079&version=9.8.620&ttid=700145%40tbsellerworkbench_android_9.8.620&awardIndex=1&memkvKey=5387_1794410657271&shortTfs=1b794cfaaa7807c429eb55332a0d2f9e&spm=a2141.7631565.tbshopmod-photo_retouch.5&samplingRate=10&implId=cloudsail_1410_125400501040020_90722_1&hd=CgxpdGVtc19zZWFyY2giEmZlbml4X2l0ZW1zX3NlYXJjaA&prismTrace=90722&settleType=afterTime", "sub": "10次"}, {"name": "10万", "url": "https://kus.m.taobao.com/farm/interact.html?stay_track_bucket=0&channelSrp=hudong_bbnc2&ad_type=1.0&enableRedPacket=1&adScene=tmall-farm-ct-task-list&pid=mm_12852562_1778064_114611850102&cloudSailSid=c622c521c9c657006af48871008672b5&activityId=100085&deliveryId=46316&tasttype=%E5%A4%A9%E5%A4%A9%E6%9C%89%E8%82%A5&adTrace=125400501040020__items_direct.order__214783e117944106097302990e1a4e__T__1__0&sceneId=5387&directUrl=https%3A%2F%2Fkus.m.taobao.com%2Ffarm%2Finteract.html%3FdisableNav%3DYES%26hdIncentiveScene%3D11%26stay_track_bucket%3D0%26k_use_rp%3D1%26enableRedPacket%3D1%26epid%3Dmm_12852562_1778064_114611850102%26refpid%3Dmm_12852562_1778064_114611850102%26tasktype%3Dinteract_items_search%26channelSrp%3Dhudong_bbnc2%26hd_sid%3Dc622c521c9c657006af48871008672b5%26pid%3Dmm_12852562_1778064_114611850102%26bucketNo%3D111farmDynamicRuleVer4%26ptsm%3Dorder.7980.75079%26orderTask%3D1%26hdSecurity%3D1%26hd%3DCgxpdGVtc19zZWFyY2giEmZlbml4X2l0ZW1zX3NlYXJjaA%26adTrace%3D125400501040020__items_direct.order__214783e117944106097302990e1a4e__T__1__0%26tasttype%3D%E5%A4%A9%E5%A4%A9%E6%9C%89%E8%82%A5%26settleType%3DafterTime%26settleTime%3D0%26shortTfs%3D1b794cfaaa7807c429eb55332a0d2f9e%26ffs%3D%26adScene%3Dtmall-farm-ct-task-list%26cloudSailSid%3Dc622c521c9c657006af48871008672b5%26prismTrace%3D46316%26farmMemkv%3Dtrue%26memkvKey%3D5387_1794410657271%26activityId%3D100085%26awardIndex%3D1%26deliveryId%3D46316%26fromToken%3DlaWJ9KoQlSZg8zW8ERu5KJtpPlBTRhdUMUWUqUGUGhXW%26implId%3Dcloudsail_1410_125400501040020_46316_1%26samplingRate%3D10%26sceneId%3D5387%26hd_from_id%3D100085%26spm%3Dfarm.13840689.c1.d1%26clickid%3DA17_392032769317944106573208071%26ad_type%3D1.0%26spm%3Da2141.7631565.tbshopmod-photo_retouch.6%26spm%3Da2141.7631565.tbshopmod-photo_retouch.5&from=qianniuAndroid&disableNav=YES&orderTask=1&fromToken=laWJ9KoQlSZg8zW8ERu5KJtpPlBTRhdUMUWUqUGUGhXW&refpid=mm_12852562_1778064_114611850102&hdSecurity=1&tasktype=interact_items_search&settleTime=0&farmMemkv=true&bucketNo=111farmDynamicRuleVer4&hdIncentiveScene=11&epid=mm_12852562_1778064_114611850102&clickid=A17_392032769317944106573208071&ptsm=order.7980.75079&version=9.8.620&ttid=700145%40tbsellerworkbench_android_9.8.620&hd_sid=c622c521c9c657006af48871008672b5&awardIndex=1&memkvKey=5387_1794410657271&shortTfs=1b794cfaaa7807c429eb55332a0d2f9e&spm=farm.13840689.c1.d1&k_use_rp=1&samplingRate=10&hd_from_id=100085&implId=cloudsail_1410_125400501040020_46316_1&hd=CgxpdGVtc19zZWFyY2giEmZlbml4X2l0ZW1zX3NlYXJjaA&prismTrace=46316&settleType=afterTime", "sub": "10次"}, {"name": "元宝1", "url": "https://pages-fast.m.taobao.com/wow/z/app/ltao-fe/tbms-cooperation/home?x-ssr=true&pha_manifest=default&disableNav=YES&x-preload=true&disableProgress=true&disableRedirect=tr&x-sec=wua&asac=2A24229CRW8AFXDCFEMN20&spma=mspd&spmb=qdmsxiadan&prismTrace=90243&activityId=100129&awardIndex=1&cpcExpireSecond=259200&deliveryId=90243&fromToken=Lrl9lof9Pl9rdOVieanSq5oZuzUQUXUBUoU0UWUL7&implId=other_1306_0_90243_0&samplingRate=10&sceneId=9267&hd_from_id=100129&mediafrom=&spm=hbqd5.28668351.c1.d1&itemIds=905981160302&spm=a2141.7631565.tbshopmod-photo_retouch.9"}, {"name": "元宝2", "url": "https://pages-fast.m.taobao.com/wow/z/app/ltao-fe/tbms-cooperation/home?x-ssr=true&pha_manifest=default&disableNav=YES&x-preload=true&disableProgress=true&disableRedirect=tr&x-sec=wua&asac=2A24229CRW8AFXDCFEMN20&spma=mspd&spmb=qdmsxiadan&prismTrace=90243&activityId=100129&awardIndex=1&cpcExpireSecond=259200&deliveryId=90243&fromToken=Lrl9lof9Pl9rdOVieanSq5oZuzUQUXUBUoU0UWUL7&implId=other_1306_0_90243_0&samplingRate=10&sceneId=9267&hd_from_id=100129&mediafrom=&spm=hbqd5.28668351.c1.d1&itemIds=905981160302&spm=a2141.7631565.tbshopmod-photo_retouch.9"}, {"name": "秒杀5.7W", "url": "https://pages-fast.m.taobao.com/wow/z/app/ltao-fe/tbms-cooperation/home?asac=2A24229CRW8AFXDCFEMN20&deliveryId=101028&disableNav=YES&disableProgress=true&farmMemkv=true&forceThemis=true&fromToken=no5EJEeF2AqjgnZ0CRXZCgBBNt5UNUvUwUrU5UMUBk&hd_from_id=100085&implId=other_1390_3235046_101028_0&memkvKey=5387_1792663420709&originQueryId=213e075017926634177987968e128f&prismTrace=101028&scene=wt&sceneId=5387&spm=farm.13840689.tasklist-pentaprism.101028&spma=farm&spmb=46023237&taskFrom=wulengjing&taskhubType=taskhubcc&x-preload=true&x-sec=wua&x-ssr=true&spm=a2141.7631565.tbshopmod-img_poster.0&scm=1007.31166.221028.0&pvid=2baf24d6-506c-4df3-91fa-a520c41c20b7&spm=a2141.7631565.tbshopmod-photo_retouch.1&spm=a2141.7631565.tbshopmod-photo_retouch.15&spm=a2141.7631565.tbshopmod-photo_retouch.1&spm=a2141.7631565.tbshopmod-photo_retouch.0"}, {"name": "秒杀4W", "url": "https://pages-fast.m.taobao.com/wow/z/app/ltao-fe/tbms-cooperation/home?x-ssr=true&forceThemis=true&disableNav=YES&x-preload=true&disableProgress=true&x-sec=wua&asac=2A24229CRW8AFXDCFEMN20&scene=wt&spma=farm&spmb=46023237&taskFrom=wulengjing&taskhubType=taskhubcc&prismTrace=101028&farmMemkv=true&memkvKey=7506_1795756528978&hd_from_id=100085&deliveryId=70424&implId=other_1426_3235046_70424_0&sceneId=7506&originQueryId=2147823217957564626378986e1f0c&spm=farm.13840689.tasklist-pentaprism.70424&spm=a2141.7631565.tbshopmod-photo_retouch.3&spm=a2141.7631565.tbshopmod-photo_retouch.6&spm=a2141.7631565.tbshopmod-photo_retouch.5&spm=a2141.7631565.tbshopmod-photo_retouch.1"}]}, {"name": "20W快速入口", "color": "", "items": [{"name": "桃花郎20万", "url": "https://pages.tmall.com/wow/z/hdwk/hdsolution2/c-search-result_b?disableNav=YES&channelSpmA=farm&channelSpmB=26936491&channelSrp=hudong_bbnc2&bucketNo=21440118farmDynamicRuleVer4&ptsm=order.7980.75079&orderTask=1&hdSecurity=1&settleType=afterTime&settleTime=0&ffs=&adTrace=125400501040020__items_direct.order__214783e117944106097302990e1a4e__T__1__0&shortTfs=1b794cfaaa7807c429eb55332a0d2f9e&adScene=tmall-farm-ct-task-list&cloudSailSid=c6&spm=a2141.7631565.tbshopmod-photo_retouch.1&spm=a2141.7631565.tbshopmod-photo_retouch.5&spm=a2141.7631565.tbshopmod-photo_retouch.2#keyword=%E6%A1%83%E8%8A%B1%E9%83%8E"}, {"name": "宝樱20万", "url": "https://pages.tmall.com/wow/z/hdwk/hdsolution2/c-search-result_b?disableNav=YES&channelSpmA=farm&channelSpmB=26936491&channelSrp=hudong_bbnc2&bucketNo=21440118farmDynamicRuleVer4&ptsm=order.7980.75079&orderTask=1&hdSecurity=1&settleType=afterTime&settleTime=0&ffs=&adTrace=125400501040020__items_direct.order__214783e117944106097302990e1a4e__T__1__0&shortTfs=1b794cfaaa7807c429eb55332a0d2f9e&adScene=tmall-farm-ct-task-list&cloudSailSid=c6&spm=a2141.7631565.tbshopmod-photo_retouch.1&spm=a2141.7631565.tbshopmod-photo_retouch.5&spm=a2141.7631565.tbshopmod-photo_retouch.3#keyword=%E5%AE%9D%E6%A8%B1&from=sp_input"}, {"name": "抽纸20万", "url": "https://pages.tmall.com/wow/z/hdwk/hdsolution2/c-search-result_b?disableNav=YES&channelSpmA=farm&channelSpmB=26936491&channelSrp=hudong_bbnc2&bucketNo=21440118farmDynamicRuleVer4&ptsm=order.7980.75079&orderTask=1&hdSecurity=1&settleType=afterTime&settleTime=0&ffs=&adTrace=125400501040020__items_direct.order__214783e117944106097302990e1a4e__T__1__0&shortTfs=1b794cfaaa7807c429eb55332a0d2f9e&adScene=tmall-farm-ct-task-list&cloudSailSid=c6&spm=a2141.7631565.tbshopmod-photo_retouch.1&spm=a2141.7631565.tbshopmod-photo_retouch.5&spm=a2141.7631565.tbshopmod-photo_retouch.4#keyword=%E6%8A%BD%E7%BA%B8&from=sp_input"}, {"name": "自封袋6万", "url": "https://ku.m.taobao.com/farm/interact_ic.html?disableNav=YES&stay_track_bucket=0&orderTask=1&placeholder=%E7%81%B5%E6%84%9F%E9%93%BA&&from=mp_input&channelSrp=hudong_bbnc2&activityId=100085&deliveryId=46315&feature=1&isDynamicFert=0&sceneId=5387&hdSecurity=1&farmMemkv=true&ptsm=order.7980.75079&hd=CgxpdGVtc19zZWFyY2giCWZlbml4X2tnYg&bucketNo=111&hdIncentiveScene=11&from=sp_suggest&spm=a2141.7631565.tbshopmod-photo_retouch.12&spm=a2141.7631565.tbshopmod-photo_retouch.4&spm=a2141.7631565.tbshopmod-photo_retouch.14&spm=a2141.7631565.tbshopmod-photo_retouch.5#keyword=%E8%87%AA%E5%B0%81%E8%A2%8B&from=sp_input"}, {"name": "聪妈20万", "url": "https://pages.tmall.com/wow/z/hdwk/hdsolution2/c-search-result_b?disableNav=YES&channelSpmA=farm&channelSpmB=26936491&channelSrp=hudong_bbnc2&bucketNo=21440118farmDynamicRuleVer4&ptsm=order.7980.75079&orderTask=1&hdSecurity=1&settleType=afterTime&settleTime=0&ffs=&adTrace=125400501040020__items_direct.order__214783e117944106097302990e1a4e__T__1__0&shortTfs=1b794cfaaa7807c429eb55332a0d2f9e&adScene=tmall-farm-ct-task-list&cloudSailSid=c6&spm=a2141.7631565.tbshopmod-photo_retouch.1&spm=a2141.7631565.tbshopmod-photo_retouch.8&spm=a2141.7631565.tbshopmod-photo_retouch.6#keyword=%E8%81%AA%E5%A6%88&from=sp_input"}, {"name": "裕亿达20万", "url": "https://pages.tmall.com/wow/z/hdwk/hdsolution2/c-search-result_b?disableNav=YES&channelSpmA=farm&channelSpmB=26936491&channelSrp=hudong_bbnc2&bucketNo=21440118farmDynamicRuleVer4&ptsm=order.7980.75079&orderTask=1&hdSecurity=1&settleType=afterTime&settleTime=0&ffs=&adTrace=125400501040020__items_direct.order__214783e117944106097302990e1a4e__T__1__0&shortTfs=1b794cfaaa7807c429eb55332a0d2f9e&adScene=tmall-farm-ct-task-list&cloudSailSid=c6&spm=a2141.7631565.tbshopmod-photo_retouch.1&spm=a2141.7631565.tbshopmod-photo_retouch.8&spm=a2141.7631565.tbshopmod-photo_retouch.7#keyword=%E8%A3%95%E4%BA%BF%E8%BE%BE&from=sp_input"}, {"name": "卡布20万", "url": "https://pages.tmall.com/wow/z/hdwk/hdsolution2/c-search-result_b?disableNav=YES&channelSpmA=farm&channelSpmB=26936491&channelSrp=hudong_bbnc2&bucketNo=21440118farmDynamicRuleVer4&ptsm=order.7980.75079&orderTask=1&hdSecurity=1&settleType=afterTime&settleTime=0&ffs=&adTrace=125400501040020__items_direct.order__214783e117944106097302990e1a4e__T__1__0&shortTfs=1b794cfaaa7807c429eb55332a0d2f9e&adScene=tmall-farm-ct-task-list&cloudSailSid=c6&spm=a2141.7631565.tbshopmod-photo_retouch.1&spm=a2141.7631565.tbshopmod-photo_retouch.8&spm=a2141.7631565.tbshopmod-photo_retouch.8#keyword=%E5%8D%A1%E5%B8%83&from=sp_input"}, {"name": "大海怪6万", "url": "https://ku.m.taobao.com/farm/interact_ic.html?disableNav=YES&stay_track_bucket=0&orderTask=1&placeholder=%E7%81%B5%E6%84%9F%E9%93%BA&&from=mp_input&channelSrp=hudong_bbnc2&activityId=100085&deliveryId=46315&feature=1&isDynamicFert=0&sceneId=5387&hdSecurity=1&farmMemkv=true&ptsm=order.7980.75079&hd=CgxpdGVtc19zZWFyY2giCWZlbml4X2tnYg&bucketNo=111&hdIncentiveScene=11&from=sp_suggest&spm=a2141.7631565.tbshopmod-photo_retouch.12&spm=a2141.7631565.tbshopmod-photo_retouch.4&spm=a2141.7631565.tbshopmod-photo_retouch.14&spm=a2141.7631565.tbshopmod-photo_retouch.9#keyword=%E5%A4%A7%E6%B5%B7%E6%80%AA&from=sp_input"}]}, {"name": "10W快速入口", "color": "", "items": [{"name": "自封袋", "url": "https://ku.m.taobao.com/paipaile/result.html?disableNav=YES&keyword=%E8%87%AA%E5%B0%81%E8%A2%8B&status_bar_transparent=true&hdSecurity=1&k_use_porder=1&prismTrace=89560&hd_from_id=100120&deliveryId=89560&sceneId=7980&keyword"}, {"name": "聪妈", "url": "https://ku.m.taobao.com/paipaile/result.html?disableNav=YES&keyword=%E8%81%AA%E5%A6%88&status_bar_transparent=true&hdSecurity=1&k_use_porder=1&prismTrace=89560&hd_from_id=100120&deliveryId=89560&sceneId=7980&keyword"}, {"name": "漫花抽纸", "url": "https://ku.m.taobao.com/paipaile/result.html?disableNav=YES&keyword=%E6%BC%AB%E8%8A%B1%E6%8A%BD%E7%BA%B8&status_bar_transparent=true&hdSecurity=1&k_use_porder=1&prismTrace=89560&hd_from_id=100120&deliveryId=89560&sceneId=7980&keyword"}, {"name": "大海怪纸巾", "url": "https://ku.m.taobao.com/paipaile/result.html?disableNav=YES&keyword=%E5%A4%A7%E6%B5%B7%E6%80%AA%E7%BA%B8%E5%B7%BE&status_bar_transparent=true&hdSecurity=1&k_use_porder=1&prismTrace=89560&hd_from_id=100120&deliveryId=89560&sceneId=7980&keyword"}, {"name": "洁柔油画", "url": "https://ku.m.taobao.com/paipaile/result.html?disableNav=YES&keyword=%E6%B4%81%E6%9F%94%E6%B2%B9%E7%94%BB&status_bar_transparent=true&hdSecurity=1&k_use_porder=1&prismTrace=89560&hd_from_id=100120&deliveryId=89560&sceneId=7980&keyword"}, {"name": "猫超卡", "url": "https://ku.m.taobao.com/paipaile/result.html?disableNav=YES&keyword=%E7%8C%AB%E8%B6%85%E5%8D%A1&status_bar_transparent=true&hdSecurity=1&k_use_porder=1&prismTrace=89560&hd_from_id=100120&deliveryId=89560&sceneId=7980&keyword"}, {"name": "京东 e 卡", "url": "https://ku.m.taobao.com/paipaile/result.html?disableNav=YES&keyword=%E4%BA%AC%E4%B8%9Ce%E5%8D%A1&status_bar_transparent=true&hdSecurity=1&k_use_porder=1&prismTrace=89560&hd_from_id=100120&deliveryId=89560&sceneId=7980&keyword"}, {"name": "宝樱抽纸", "url": "https://ku.m.taobao.com/paipaile/result.html?disableNav=YES&keyword=%E5%AE%9D%E6%A8%B1%E6%8A%BD%E7%BA%B8&status_bar_transparent=true&hdSecurity=1&k_use_porder=1&prismTrace=89560&hd_from_id=100120&deliveryId=89560&sceneId=7980&keyword"}, {"name": "桃花郎", "url": "https://ku.m.taobao.com/paipaile/result.html?disableNav=YES&keyword=%E6%A1%83%E8%8A%B1%E9%83%8E&status_bar_transparent=true&hdSecurity=1&k_use_porder=1&prismTrace=89560&hd_from_id=100120&deliveryId=89560&sceneId=7980&keyword"}, {"name": "抽纸", "url": "https://ku.m.taobao.com/paipaile/result.html?disableNav=YES&keyword=%E6%8A%BD%E7%BA%B8&status_bar_transparent=true&hdSecurity=1&k_use_porder=1&prismTrace=89560&hd_from_id=100120&deliveryId=89560&sceneId=7980&keyword"}]}, {"name": "其他红包或者活动", "color": "pink", "items": [{"name": "天猫超市", "url": "https://m.tb.cn/h.jFgXdor"}, {"name": "天猫造新", "url": "https://m.tb.cn/h.jEbNPiu"}, {"name": "现在就出发", "url": "https://m.tb.cn/h.jFEWmNJ"}, {"name": "猫猫币", "url": "https://pages-fast.m.taobao.com/wow/z/mp/channel-dynamic/cat-coin?x-ssr=true&skeleton=true&disableNav=YES&status_bar_transparent=true&forceThemis=true&enableTMABTestUrl=true&spm=a2141.7631565.tbshopmod-photo_retouch.10&spm=a2141.7631565.tbshopmod-photo_retouch.4&spm=a2141.7631565.tbshopmod-photo_retouch.12"}, {"name": "淘宝成就", "url": "https://m.tb.cn/h.jFEfPds"}, {"name": "元宝明细", "url": "https://huodong.taobao.com/wow/z/vip/hbqd5/hbqd5-detail?disableNav=YES&spm=a2141.7631565.tbshopmod-photo_retouch.7"}, {"name": "淘金币", "url": "https://m.tb.cn/h.jwQyBog"}, {"name": "惊喜红包", "url": "https://pages-fast.m.taobao.com/wow/z/app/ltao-fe/tjb-ssr/home?spma=farm&spmb=xsmslqzx&strategyCode=295c4edb11a04a1f9ca4a89b820f093f&channel=lafite_benefit_farm&benefitCode=67334df530bf426496405988ee379cde&popStrategyCode=firstTimeSecondKill&directIssue=true"}, {"name": "秒杀红包", "url": "https://pages.tmall.com/wow/z/hdwk/farm-ssr/chm-new"}, {"name": "一键退会", "url": "https://market.m.taobao.com/app/MerchantSubscriptionComponents/subscription-shop-list/management.html?disableNav=YES&selector=memberTab&spm=a2141.7631565.tbshopmod-photo_retouch.10"}, {"name": "小游戏合合乐", "url": "https://m.tb.cn/h.jurQfMa"}, {"name": "小游戏蛇蛇大战", "url": "https://m.tb.cn/h.jv3ZH3D"}, {"name": "直播1", "url": "https://m.tb.cn/h.jFM8rg7"}, {"name": "直播2", "url": "https://m.tb.cn/h.jtyPHJs"}]}]};
+  var $ = function(id){return document.getElementById(id);};
+  var main = $("main");
+
+  function esc(s){var d=document.createElement("div");d.textContent=s==null?"":String(s);return d.innerHTML;}
+
+  function isMobile(){ return /Android|iPhone|iPad|iPod|Mobile|HarmonyOS|HUAWEI|HONOR/i.test(navigator.userAgent||""); }
+  // 淘宝/天猫/tb.cn 域名 -> 淘宝官方深链 tbopen，弹"打开淘宝"；其余保持原链接
+  function toAppUrl(raw){
+    var v=String(raw||"").trim(); if(!v) return "";
+    if(v.indexOf("taobao://")===0 || v.indexOf("tmall://")===0) return v;
+    if(v.indexOf("http://")!==0 && v.indexOf("https://")!==0) return v;
+    try{
+      var u=new URL(v), h=u.hostname.toLowerCase();
+      var ok = h==="taobao.com"||h.slice(-11)===".taobao.com"||h==="tmall.com"||h.slice(-10)===".tmall.com"||h==="tb.cn"||h.slice(-6)===".tb.cn";
+      return ok ? ("taobao://m.taobao.com/tbopen/index.html?h5Url="+encodeURIComponent(v)) : v;
+    }catch(e){ return v; }
+  }
+  function chipEl(item, color, isQuick){
+    var a=document.createElement("a");
+    a.className = isQuick ? "qchip" : "chip";
+    var origin=String(item.url||"").trim();
+    // 桌面端用真实 href，手机端点击时转淘宝 tbopen 深链唤起APP
+    a.href = origin || "javascript:void(0)";
+    a.target = "_blank"; a.rel = "noopener noreferrer";
+    a.setAttribute("data-name", (item.name||"").toLowerCase());
+    a.title = item.name + "\n" + item.url;
+    var nm=document.createElement("span");
+    nm.className = "nm" + (color ? " "+color : "");
+    nm.textContent = item.name;
+    if(item.sub){
+      var sp=document.createElement("span");
+      sp.className="sub";
+      sp.textContent=item.sub;
+      nm.appendChild(sp);
+    }
+    a.appendChild(nm);
+    // 手机端：转淘宝官方 tbopen 深链弹"打开淘宝"，不进网页；桌面端：保持原生链接
+    a.addEventListener("click", function(e){
+      if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0) return;
+      if(!origin){ e.preventDefault(); toast("该入口暂无链接"); return; }
+      if(/MicroMessenger/i.test(navigator.userAgent||"")){
+        e.preventDefault(); toast("微信内请点右上角用浏览器打开"); return;
+      }
+      if(isMobile()){ e.preventDefault(); window.location.href=toAppUrl(origin); }
+    });
+    return a;
+  }
+
+  function render(filter){
+    filter = (filter||"").trim().toLowerCase();
+    main.innerHTML = "";
+    var totalShown = 0;
+    DATA.sections.forEach(function(sec, idx){
+      var items = sec.items.filter(function(it){ return !filter || (it.name||"").toLowerCase().indexOf(filter)>=0; });
+      if(filter && items.length===0) return;
+      totalShown += items.length;
+      var det=document.createElement("details");
+      det.className="group";
+      if(!filter || filter) det.open = true;
+      var sum=document.createElement("summary");
+      sum.innerHTML = '<span class="name">'+esc(sec.name)+'</span>'+
+        '<span class="count">'+items.length+' 项</span>'+
+        '<span class="hint"><span class="open-t">收起</span><span class="close-t">展开</span></span>';
+      det.appendChild(sum);
+      var box=document.createElement("div");
+      box.className = idx===0 ? "quick" : "grid";
+      items.forEach(function(it, ii){
+      var c = (sec.name === "红包专区") ? "" : (sec.color || "");
+      if (sec.name === "红包专区" && ii < 8) c = "red";
+      if (it.name === "天猫超市卡10W" || it.name === "京东E卡10W" || it.name === "猫超卡" || it.name === "京东 e 卡") c = "red";
+      box.appendChild(chipEl(it, c, idx===0));
+    });
+      det.appendChild(box);
+      main.appendChild(det);
+    });
+    $("empty").style.display = totalShown===0 ? "block" : "none";
+  }
+
+  var toastTimer;
+  function toast(msg){
+    var t=$("toast"); t.textContent=msg; t.classList.add("show");
+    clearTimeout(toastTimer); toastTimer=setTimeout(function(){t.classList.remove("show");},1600);
+  }
+
+  $("siteTitle").textContent = DATA.title;
+  $("siteFooter").textContent = DATA.footer;
+  document.title = DATA.title;
+  function copyText(txt, cb){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(cb, function(){ fallbackCopy(txt, cb); });
+    } else { fallbackCopy(txt, cb); }
+  }
+  function fallbackCopy(txt, cb){
+    var ta=document.createElement("textarea"); ta.value=txt;
+    ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta);
+    ta.select();
+    try{ document.execCommand("copy"); cb(); }catch(e){ toast("复制失败，请手动记下群号"); }
+    document.body.removeChild(ta);
+  }
+  $("antiLossBtn").addEventListener("click", function(){
+    copyText("672460332", function(){ toast("QQ群号已复制：672460332"); });
+  });
+
+  render("");
+})();
+</script>
+</body>
+</html>
